@@ -1,0 +1,1150 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Тенгри Битиг — Tengri Bitig</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700&family=Cinzel:wght@400;700;900&family=Crimson+Pro:ital,wght@0,300;0,400;1,300&family=Noto+Sans+Old+Turkic&display=swap" rel="stylesheet">
+<style>
+:root {
+  --gold: #d4a017;
+  --gold-bright: #ffd700;
+  --ink: #1a0a00;
+  --stone-dark: #6b4c28;
+  --glow-gold: 0 0 20px rgba(212,160,23,.8), 0 0 40px rgba(212,160,23,.4);
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Crimson Pro', Georgia, serif; min-height: 100vh; overflow-x: hidden; background: #0d1f35; }
+ 
+.landscape { position: fixed; inset: 0; z-index: 0; overflow: hidden; }
+ 
+.sky {
+  position: absolute; inset: 0;
+  transition: background 120s linear;
+}
+.sky-haze {
+  position: absolute; bottom: 0; left: 0; right: 0; height: 45%;
+  pointer-events: none; transition: background 120s linear;
+}
+.sky-haze2 {
+  position: absolute; bottom: 0; left: 0; right: 0; height: 35%;
+  pointer-events: none; transition: background 120s linear;
+}
+ 
+/* ЗВЁЗДЫ */
+#stars-canvas {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  pointer-events: none;
+  transition: opacity 90s linear;
+}
+ 
+/* ЛУНА */
+#moon {
+  position: absolute;
+  width: 68px; height: 68px; border-radius: 50%;
+  background: radial-gradient(circle at 38% 36%, #fffef5 0%, #f5eec8 50%, #c8b870 100%);
+  box-shadow: 0 0 0 3px rgba(255,240,180,.1), 0 0 28px 12px rgba(255,230,150,.28), 0 0 60px 28px rgba(255,200,100,.12);
+  pointer-events: none;
+  transition: opacity 90s linear, top 120s linear, left 120s linear;
+}
+ 
+/* СОЛНЦЕ */
+.sun {
+  position: absolute;
+  width: 88px; height: 88px; border-radius: 50%;
+  pointer-events: none;
+  transition: top 120s linear, right 120s linear, opacity 90s linear, background 120s linear, box-shadow 120s linear;
+}
+.sun::before {
+  content: '';
+  position: absolute; inset: -40px;
+  background: radial-gradient(circle, transparent 45%, rgba(255,210,60,.06) 55%, transparent 65%, rgba(255,180,40,.04) 72%, transparent 80%);
+  border-radius: 50%;
+  animation: sunPulse 5s ease-in-out infinite;
+}
+@keyframes sunPulse {
+  0%,100% { opacity: 1; } 50% { opacity: 1.4; }
+}
+ 
+/* ОБЛАКА */
+.clouds { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.cloud {
+  position: absolute; border-radius: 50%; filter: blur(9px);
+  transition: opacity 90s linear;
+}
+.c1 { width:340px; height:62px; top:18%; animation: cloudDrift 65s linear infinite; }
+.c2 { width:210px; height:42px; top:23%; animation: cloudDrift 95s linear infinite; animation-delay:-34s; }
+.c3 { width:270px; height:52px; top:13%; animation: cloudDrift 78s linear infinite; animation-delay:-52s; }
+.c4 { width:175px; height:36px; top:27%; animation: cloudDrift 115s linear infinite; animation-delay:-18s; }
+ 
+@keyframes cloudDrift {
+  0%   { transform: translateX(-380px); opacity: 0; }
+  6%   { opacity: 1; }
+  88%  { opacity: 1; }
+  100% { transform: translateX(110vw); opacity: 0; }
+}
+ 
+.horizon-glow {
+  position: absolute; bottom: 26%; left: 0; right: 0; height: 120px;
+  filter: blur(4px); pointer-events: none;
+  transition: background 120s linear, opacity 90s linear;
+}
+ 
+.mtn-far  { position: absolute; bottom: 33%; left: 0; right: 0; height: 170px; }
+.mtn-near { position: absolute; bottom: 25%; left: 0; right: 0; height: 150px; }
+.mtn-far svg, .mtn-near svg { width: 100%; height: 100%; }
+ 
+.ground-base {
+  position: absolute; bottom: 0; left: 0; right: 0; height: 30%;
+  transition: background 120s linear;
+}
+.ground-shadow {
+  position: absolute; bottom: 22%; left: 0; right: 0; height: 40px;
+  background: linear-gradient(to bottom, rgba(0,0,0,.3) 0%, transparent 100%);
+  filter: blur(6px);
+}
+.hill1 {
+  position: absolute; bottom: 20%; left: 0; right: 0; height: 100px;
+  clip-path: polygon(0 50%,8% 18%,18% 36%,28% 6%,38% 26%,48% 2%,58% 20%,68% 4%,78% 22%,88% 8%,100% 28%,100% 100%,0 100%);
+  transition: background 120s linear;
+}
+.hill2 {
+  position: absolute; bottom: 12%; left: 0; right: 0; height: 90px;
+  clip-path: polygon(0 42%,6% 10%,16% 30%,26% 4%,36% 22%,46% 0%,56% 18%,66% 2%,76% 20%,86% 4%,96% 18%,100% 12%,100% 100%,0 100%);
+  transition: background 120s linear;
+}
+.hill-light {
+  position: absolute; bottom: 10%; right: 5%; width: 45%; height: 80px;
+  background: radial-gradient(ellipse at 80% 30%, rgba(255,200,80,.12) 0%, transparent 70%);
+  pointer-events: none;
+}
+ 
+#grass-canvas {
+  position: absolute; bottom: 0; left: 0;
+  width: 100%; height: 42%;
+  pointer-events: none; z-index: 2;
+}
+ 
+/* СТЕПНАЯ ПТИЦА — курганник */
+#eagle-wrap { position: fixed; inset: 0; pointer-events: none; z-index: 1000; overflow: hidden; }
+#eagle { position: absolute; width: 160px; height: 110px; display: none; transform-origin: center center; filter: drop-shadow(0 5px 10px rgba(0,0,0,.45)); }
+#eagle svg { width: 100%; height: 100%; }
+ 
+/* СВИТОК */
+#scroll-overlay {
+  display: none; position: fixed; inset: 0; z-index: 2000;
+  pointer-events: none;
+  align-items: center; justify-content: center;
+  background: rgba(0,0,0,.55);
+  backdrop-filter: blur(3px);
+}
+#scroll-overlay.visible { display: flex; pointer-events: all; }
+#scroll-container {
+  width: min(620px, 88vw);
+  transform-origin: top center;
+  filter: drop-shadow(0 12px 40px rgba(0,0,0,.8));
+}
+#scroll-container.animating { animation: unfurl 1s cubic-bezier(.22,1,.36,1) both; }
+@keyframes unfurl {
+  0%   { transform: scaleY(0) scaleX(0.4); opacity: 0; }
+  45%  { transform: scaleY(0.65) scaleX(1.03); opacity: 1; }
+  100% { transform: scaleY(1) scaleX(1); opacity: 1; }
+}
+.scroll-rod-top, .scroll-rod-bot {
+  height: 22px; width: 100%;
+  background: linear-gradient(to right, #6b3a0a, #c8882a, #f5d060, #c8882a, #6b3a0a);
+  border-radius: 11px;
+  box-shadow: 0 4px 12px rgba(0,0,0,.6), inset 0 2px 3px rgba(255,255,255,.25);
+  position: relative; z-index: 2;
+}
+.scroll-rod-bot { margin-top: -4px; }
+.scroll-body {
+  background: linear-gradient(160deg, #fef6d8 0%, #f5e4a0 40%, #e8cf78 80%, #d4b850 100%);
+  padding: 28px 40px 24px;
+  border-left: 8px solid #c8922a; border-right: 8px solid #c8922a;
+  position: relative; overflow: hidden; min-height: 100px;
+}
+.scroll-body::before {
+  content: '';
+  position: absolute; inset: 0;
+  background: repeating-linear-gradient(0deg, transparent, transparent 34px, rgba(160,120,40,.1) 34px, rgba(160,120,40,.1) 35px);
+  pointer-events: none;
+}
+.scroll-rune-text {
+  font-family: 'Noto Sans Old Turkic', serif;
+  font-size: clamp(20px, 4vw, 32px); color: #3a1804;
+  line-height: 2.1; direction: rtl; letter-spacing: 5px; word-break: break-all;
+  position: relative; z-index: 1;
+  text-shadow: 1px 1px 0 rgba(200,140,40,.35);
+}
+.scroll-close-btn {
+  position: absolute; top: 10px; right: 14px;
+  background: rgba(100,60,10,.15); border: 1px solid rgba(160,100,20,.4);
+  color: #8b5a10; font-size: 16px; cursor: pointer;
+  width: 28px; height: 28px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  pointer-events: all; transition: background .2s; z-index: 3;
+}
+.scroll-close-btn:hover { background: rgba(100,60,10,.4); }
+ 
+/* WRAPPER */
+.wrapper {
+  position: relative; z-index: 10; min-height: 100vh;
+  display: flex; flex-direction: column; align-items: center;
+  padding: 28px 16px 40px;
+}
+ 
+/* HEADER */
+.header { text-align: center; margin-bottom: 28px; animation: fadeDown .9s ease both; }
+@keyframes fadeDown { from{opacity:0;transform:translateY(-28px)} to{opacity:1;transform:translateY(0)} }
+.hd-rune {
+  font-family: 'Noto Sans Old Turkic', serif;
+  font-size: clamp(13px,2.5vw,20px); color: var(--gold);
+  letter-spacing: 8px; text-shadow: 0 0 18px rgba(212,160,23,.6);
+  display: block; margin-bottom: 5px; direction: rtl;
+}
+.hd-main {
+  font-family: 'Cinzel', Georgia, 'Times New Roman', serif;
+  font-size: clamp(26px,5.5vw,52px); font-weight: 900; color: #ffd700;
+  background: linear-gradient(135deg, #b8860b 0%, #daa520 15%, #ffd700 28%, #fffacd 38%, #ffd700 48%, #f4c430 58%, #fffacd 68%, #ffd700 78%, #daa520 88%, #b8860b 100%);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+  filter: drop-shadow(0 0 12px rgba(255,215,0,.7)) drop-shadow(0 2px 4px rgba(0,0,0,.8));
+  letter-spacing: 6px; line-height: 1.1;
+  animation: shimmer 4s ease-in-out infinite; background-size: 200% 100%;
+}
+@keyframes shimmer {
+  0%,100% { background-position: 0% 50%; filter: drop-shadow(0 0 10px rgba(255,215,0,.6)) drop-shadow(0 2px 4px rgba(0,0,0,.8)); }
+  50%      { background-position: 100% 50%; filter: drop-shadow(0 0 22px rgba(255,215,0,.95)) drop-shadow(0 2px 4px rgba(0,0,0,.8)); }
+}
+.hd-div { margin: 12px auto; width: 200px; height: 2px; background: linear-gradient(to right, transparent, var(--gold), transparent); }
+.hd-sub {
+  font-family: 'Crimson Pro', serif; font-style: italic;
+  font-size: clamp(13px,2.2vw,18px); color: rgba(244,185,66,.9);
+  letter-spacing: 2px; text-shadow: 1px 1px 3px rgba(0,0,0,.6);
+}
+ 
+/* TRANSLATOR */
+.translator {
+  width: 100%; max-width: 920px;
+  display: grid; grid-template-columns: 1fr auto 1fr;
+  gap: 14px; align-items: start;
+  animation: fadeUp .9s .3s ease both;
+}
+@keyframes fadeUp { from{opacity:0;transform:translateY(28px)} to{opacity:1;transform:translateY(0)} }
+.panel {
+  border-radius: 5px; overflow: hidden;
+  box-shadow: inset 0 2px 4px rgba(255,255,255,.14), inset 0 -2px 4px rgba(0,0,0,.4),
+              0 8px 32px rgba(0,0,0,.6), 0 2px 8px rgba(0,0,0,.4);
+  transition: box-shadow .3s;
+}
+.panel.glow {
+  box-shadow: inset 0 2px 4px rgba(255,255,255,.14), inset 0 -2px 4px rgba(0,0,0,.4),
+              0 8px 32px rgba(0,0,0,.6), 0 0 40px rgba(212,160,23,.65), 0 0 80px rgba(212,160,23,.3);
+}
+.panel-lbl {
+  font-family: 'Cinzel Decorative', serif; font-size: 10px;
+  letter-spacing: 3px; color: var(--gold);
+  text-align: center; padding: 9px 14px 5px;
+  background: linear-gradient(to bottom, #2a1a08, #3d2610);
+  border-bottom: 1px solid rgba(212,160,23,.3);
+  text-shadow: 0 0 10px rgba(212,160,23,.5);
+}
+textarea {
+  display: block; width: 100%; min-height: 180px;
+  padding: 16px 18px; border: none; outline: none; resize: vertical;
+  font-family: 'Crimson Pro', serif; font-size: 19px;
+  color: var(--ink); line-height: 1.7;
+  background: linear-gradient(135deg, rgba(242,232,208,.97) 0%, rgba(200,178,130,.97) 100%);
+}
+textarea::placeholder { color: rgba(42,26,8,.35); font-style: italic; }
+#out {
+  direction: rtl; font-family: 'Noto Sans Old Turkic', serif;
+  font-size: 26px; line-height: 1.9; color: var(--stone-dark);
+  letter-spacing: 3px; cursor: default;
+  background: linear-gradient(135deg, rgba(200,178,140,.97) 0%, rgba(165,135,90,.97) 100%);
+}
+ 
+/* BUTTONS */
+.btn-col {
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  gap: 11px; padding-top: 38px;
+}
+.btn-go {
+  padding: 13px 20px; border: none; cursor: pointer;
+  background: linear-gradient(145deg, #c8850a, #8b5a06); border-radius: 4px;
+  box-shadow: 0 4px 0 #5a3804, 0 6px 16px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.2);
+  transition: all .15s;
+}
+.btn-go:hover {
+  background: linear-gradient(145deg, #e09a18, #a06a10);
+  box-shadow: 0 4px 0 #5a3804, 0 6px 24px rgba(212,160,23,.5), inset 0 1px 0 rgba(255,255,255,.2), var(--glow-gold);
+  transform: translateY(-1px);
+}
+.btn-go:active { transform: translateY(3px); box-shadow: 0 1px 0 #5a3804, 0 2px 8px rgba(0,0,0,.5); }
+.btn-go-inner { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.btn-label1 { font-family:'Cinzel Decorative',serif; font-size:9px; color:rgba(255,240,200,.7); letter-spacing:2px; }
+.btn-label2 { font-family:'Cinzel Decorative',serif; font-size:13px; color:#fff8e1; font-weight:700; letter-spacing:2px; text-shadow:0 1px 3px rgba(0,0,0,.5); }
+.btn-label3 { font-family:'Noto Sans Old Turkic',serif; font-size:15px; color:var(--gold-bright); direction:rtl; }
+.btn-clr {
+  padding: 7px 13px; border: 1px solid rgba(212,160,23,.3); cursor: pointer;
+  background: rgba(0,0,0,.3); border-radius: 4px;
+  color: rgba(212,160,23,.7); font-family:'Crimson Pro',serif; font-size:12px; letter-spacing:1px;
+  transition: all .2s;
+}
+.btn-clr:hover { background: rgba(0,0,0,.5); color: var(--gold); border-color: var(--gold); }
+ 
+/* KEYBOARD */
+.kb-section { width:100%; max-width:920px; margin-top:20px; animation:fadeUp .9s .55s ease both; }
+.kb-label {
+  text-align:center; font-family:'Crimson Pro',serif; font-style:italic;
+  color:rgba(212,160,23,.55); font-size:12px; letter-spacing:2px; margin-bottom:10px;
+}
+.keyboard { display:flex; flex-direction:column; gap:6px; align-items:center; }
+.key-row { display:flex; gap:5px; flex-wrap:wrap; justify-content:center; }
+.key {
+  position:relative; min-width:44px; height:50px; padding:3px 7px;
+  cursor:pointer; border:none; border-radius:3px;
+  background: linear-gradient(175deg, #c4a06a 0%, #8b6428 40%, #6b4c1c 100%);
+  box-shadow: 0 4px 0 #3d2a0a, 0 5px 12px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.2), inset 1px 0 0 rgba(255,255,255,.09);
+  transition: transform .1s, box-shadow .1s, filter .18s;
+  display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px;
+  user-select:none;
+}
+.key::before {
+  content:''; position:absolute; inset:0; border-radius:3px;
+  background: radial-gradient(ellipse at 30% 25%, rgba(255,255,255,.12) 0%, transparent 60%);
+  pointer-events:none;
+}
+.key:hover {
+  transform: translateY(-3px) scale(1.06);
+  box-shadow: 0 7px 0 #3d2a0a, 0 10px 20px rgba(0,0,0,.5), 0 0 14px rgba(212,160,23,.65), 0 0 28px rgba(212,160,23,.3), inset 0 1px 0 rgba(255,255,255,.25);
+  filter: brightness(1.2); z-index:2;
+}
+.key:active { transform: translateY(2px); box-shadow: 0 2px 0 #3d2a0a, 0 3px 8px rgba(0,0,0,.5); }
+.k-ru   { font-family:'Crimson Pro',serif; font-size:14px; color:#f0d89a; text-shadow:0 1px 2px rgba(0,0,0,.6); line-height:1; }
+.k-rune { font-family:'Noto Sans Old Turkic',serif; font-size:12px; color:rgba(255,215,100,.8); text-shadow:0 0 5px rgba(255,200,50,.5); line-height:1; }
+.key.wide  { min-width:66px; }
+.key.wider { min-width:88px; }
+ 
+footer {
+  margin-top:26px; text-align:center;
+  color:rgba(212,160,23,.38); font-family:'Crimson Pro',serif; font-style:italic;
+  font-size:12px; letter-spacing:2px; animation:fadeUp .9s .9s ease both;
+}
+ 
+@keyframes wingFlap {
+  0%,100% { filter: drop-shadow(0 5px 10px rgba(0,0,0,.45)); }
+  50%      { filter: drop-shadow(0 2px 14px rgba(0,0,0,.35)) brightness(1.04); }
+}
+ 
+@media(max-width:700px){
+  .translator { grid-template-columns:1fr; }
+  .btn-col { flex-direction:row; justify-content:center; padding-top:0; }
+  #out-panel { order:2; } #in-panel { order:1; }
+  .key{ min-width:34px; height:42px; }
+  .k-ru{ font-size:12px; } .k-rune{ font-size:10px; }
+}
+@media(max-width:400px){
+  .key{ min-width:28px; height:38px; padding:2px 3px; }
+  .key.wide { min-width:50px; } .key.wider{ min-width:68px; }
+}
+</style>
+</head>
+<body>
+ 
+<!-- ПЕЙЗАЖ -->
+<div class="landscape">
+  <div class="sky" id="sky"></div>
+  <div class="sky-haze" id="sky-haze"></div>
+  <div class="sky-haze2" id="sky-haze2"></div>
+  <canvas id="stars-canvas"></canvas>
+  <div id="moon"></div>
+  <div class="sun" id="sun"></div>
+  <div class="clouds" id="clouds-wrap">
+    <div class="cloud c1" id="c1"></div>
+    <div class="cloud c2" id="c2"></div>
+    <div class="cloud c3" id="c3"></div>
+    <div class="cloud c4" id="c4"></div>
+  </div>
+  <div class="horizon-glow" id="horizon-glow"></div>
+ 
+  <!-- Дальние горы — без снежных шапок -->
+  <div class="mtn-far">
+    <svg viewBox="0 0 1440 160" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="gf" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#4a6a9a"/>
+          <stop offset="40%" stop-color="#354f78"/>
+          <stop offset="100%" stop-color="#1e2f50"/>
+        </linearGradient>
+        <linearGradient id="gf2" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%"   stop-color="rgba(0,0,0,0)"/>
+          <stop offset="40%"  stop-color="rgba(255,160,60,.06)"/>
+          <stop offset="65%"  stop-color="rgba(255,140,40,.1)"/>
+          <stop offset="100%" stop-color="rgba(0,0,0,0)"/>
+        </linearGradient>
+      </defs>
+      <path fill="url(#gf)" d="M0,160 L0,100 L80,60 L160,90 L260,30 L360,70 L450,20 L540,55 L620,10 L700,45 L790,15 L870,50 L960,5 L1040,40 L1130,18 L1200,55 L1280,25 L1360,60 L1440,40 L1440,160Z"/>
+      <path fill="url(#gf2)" d="M0,160 L0,100 L80,60 L160,90 L260,30 L360,70 L450,20 L540,55 L620,10 L700,45 L790,15 L870,50 L960,5 L1040,40 L1130,18 L1200,55 L1280,25 L1360,60 L1440,40 L1440,160Z"/>
+    </svg>
+  </div>
+ 
+  <!-- Ближние горы — без снежных шапок -->
+  <div class="mtn-near">
+    <svg viewBox="0 0 1440 140" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="gn" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%"   stop-color="#3a7020"/>
+          <stop offset="50%"  stop-color="#2a5a14"/>
+          <stop offset="100%" stop-color="#1a380c"/>
+        </linearGradient>
+        <linearGradient id="gn2" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%"   stop-color="rgba(0,0,0,0)"/>
+          <stop offset="55%"  stop-color="rgba(255,170,60,.08)"/>
+          <stop offset="70%"  stop-color="rgba(255,150,40,.12)"/>
+          <stop offset="100%" stop-color="rgba(0,0,0,0)"/>
+        </linearGradient>
+      </defs>
+      <path fill="url(#gn)"  d="M0,140 L0,90 L120,40 L200,75 L290,20 L380,60 L460,15 L540,50 L640,5 L720,35 L810,0 L900,35 L990,8 L1080,42 L1160,10 L1260,48 L1340,20 L1440,50 L1440,140Z"/>
+      <path fill="url(#gn2)" d="M0,140 L0,90 L120,40 L200,75 L290,20 L380,60 L460,15 L540,50 L640,5 L720,35 L810,0 L900,35 L990,8 L1080,42 L1160,10 L1260,48 L1340,20 L1440,50 L1440,140Z"/>
+    </svg>
+  </div>
+ 
+  <div class="ground-base" id="ground-base"></div>
+  <div class="ground-shadow"></div>
+  <div class="hill1" id="hill1"></div>
+  <div class="hill2" id="hill2"></div>
+  <div class="hill-light"></div>
+  <canvas id="grass-canvas"></canvas>
+</div>
+ 
+<!-- СТЕПНАЯ ПТИЦА — Курганник (Buteo rufinus) -->
+<div id="eagle-wrap">
+  <div id="eagle">
+    <svg viewBox="0 0 160 110" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <radialGradient id="bodyG" cx="50%" cy="40%" r="50%">
+          <stop offset="0%"   stop-color="#c8834a"/>
+          <stop offset="55%"  stop-color="#8b4e1e"/>
+          <stop offset="100%" stop-color="#5a2e08"/>
+        </radialGradient>
+        <radialGradient id="wingTopL" cx="65%" cy="25%" r="65%">
+          <stop offset="0%"   stop-color="#b07030"/>
+          <stop offset="45%"  stop-color="#7a4a14"/>
+          <stop offset="100%" stop-color="#3a2008"/>
+        </radialGradient>
+        <radialGradient id="wingTopR" cx="35%" cy="25%" r="65%">
+          <stop offset="0%"   stop-color="#b07030"/>
+          <stop offset="45%"  stop-color="#7a4a14"/>
+          <stop offset="100%" stop-color="#3a2008"/>
+        </radialGradient>
+        <radialGradient id="wingUndL" cx="60%" cy="50%" r="60%">
+          <stop offset="0%"   stop-color="#e8b878"/>
+          <stop offset="50%"  stop-color="#c08840"/>
+          <stop offset="100%" stop-color="#7a5020"/>
+        </radialGradient>
+        <radialGradient id="wingUndR" cx="40%" cy="50%" r="60%">
+          <stop offset="0%"   stop-color="#e8b878"/>
+          <stop offset="50%"  stop-color="#c08840"/>
+          <stop offset="100%" stop-color="#7a5020"/>
+        </radialGradient>
+        <filter id="softBlur"><feGaussianBlur stdDeviation="0.3"/></filter>
+      </defs>
+ 
+      <!-- Тень под птицей -->
+      <ellipse cx="72" cy="107" rx="30" ry="3.5" fill="rgba(0,0,0,.18)" filter="url(#softBlur)"/>
+ 
+      <!-- ══ ЛЕВОЕ КРЫЛО ══ -->
+      <!-- Верхняя поверхность — коричневая -->
+      <path d="M60,48 Q44,22 12,10 Q8,12 6,14 Q22,28 44,44Z" fill="url(#wingTopL)"/>
+      <!-- Нижняя поверхность — рыжеватая -->
+      <path d="M60,52 Q46,68 16,80 Q26,66 48,54Z" fill="url(#wingUndL)" opacity=".85"/>
+      <!-- Маховые перья — кончики тёмные -->
+      <path d="M12,10 L15,16 M8,13 L12,19 M17,9 L20,15 M22,9 L25,15 M28,8 L30,14"
+            stroke="#2a1206" stroke-width="2.2" stroke-linecap="round"/>
+      <!-- Полосы ковёрных перьев -->
+      <path d="M60,48 Q46,32 26,18" stroke="rgba(60,30,8,.3)" stroke-width=".9" fill="none"/>
+      <path d="M57,46 Q42,34 20,22" stroke="rgba(60,30,8,.25)" stroke-width=".7" fill="none"/>
+      <path d="M54,50 Q38,40 16,34" stroke="rgba(60,30,8,.25)" stroke-width=".7" fill="none"/>
+      <!-- Светлое «зеркальце» на крыле (характерно для курганника) -->
+      <path d="M36,26 Q44,24 50,30 Q46,32 38,32Z" fill="rgba(240,200,140,.25)"/>
+ 
+      <!-- ══ ПРАВОЕ КРЫЛО ══ -->
+      <path d="M82,46 Q100,20 136,10 Q140,12 142,14 Q124,28 100,44Z" fill="url(#wingTopR)"/>
+      <path d="M82,52 Q98,70 130,82 Q118,68 96,54Z" fill="url(#wingUndR)" opacity=".85"/>
+      <path d="M136,10 L133,16 M140,13 L136,19 M129,9 L126,15 M122,9 L119,15 M116,8 L114,14"
+            stroke="#2a1206" stroke-width="2.2" stroke-linecap="round"/>
+      <path d="M82,46 Q98,30 118,18" stroke="rgba(60,30,8,.3)" stroke-width=".9" fill="none"/>
+      <path d="M85,46 Q102,32 124,22" stroke="rgba(60,30,8,.25)" stroke-width=".7" fill="none"/>
+      <path d="M88,50 Q106,40 128,34" stroke="rgba(60,30,8,.25)" stroke-width=".7" fill="none"/>
+      <path d="M106,26 Q114,24 118,30 Q114,32 106,32Z" fill="rgba(240,200,140,.25)"/>
+ 
+      <!-- ══ ТЕЛО ══ -->
+      <ellipse cx="71" cy="52" rx="15" ry="9" fill="url(#bodyG)"/>
+      <!-- Рыжеватое брюхо — характерно для курганника -->
+      <ellipse cx="68" cy="56" rx="10" ry="5.5" fill="#d4844a" opacity=".5"/>
+      <!-- Поперечная полосатость на брюхе -->
+      <path d="M60,55 Q68,53 78,55" stroke="rgba(100,50,10,.2)" stroke-width=".7" fill="none"/>
+      <path d="M59,58 Q68,56 79,58" stroke="rgba(100,50,10,.18)" stroke-width=".6" fill="none"/>
+ 
+      <!-- ══ ШЕЯ И ГОЛОВА ══ -->
+      <path d="M82,47 Q90,43 94,41" stroke="#c07030" stroke-width="5.5" stroke-linecap="round" fill="none"/>
+      <!-- Голова — более округлая чем у орла -->
+      <ellipse cx="98" cy="40" rx="11" ry="9.5" fill="#c07030"/>
+      <!-- Светлая «шапка» — у курганника голова и грудь обычно светло-охристые -->
+      <ellipse cx="97" cy="37" rx="7.5" ry="5.5" fill="#e8c080" opacity=".6"/>
+      <!-- Лицевой диск / маска вокруг клюва -->
+      <path d="M101,34 Q107,36 108,40 Q108,44 103,45 Q99,45 98,42 Q97,38 99,34Z"
+            fill="#f0d090" opacity=".55"/>
+      <!-- Клюв — крючковатый, серо-жёлтый (бутеоновый тип) -->
+      <path d="M108,37 Q117,40 118,43 Q116,45 112,44 Q109,46 107,44 Q105,42 108,37Z"
+            fill="#c8a830"/>
+      <path d="M108,37 Q112,36 115,38 Q117,40 118,43" fill="none" stroke="#8a6e10" stroke-width=".7"/>
+      <!-- Восковица у основания клюва (жёлтая) -->
+      <ellipse cx="109" cy="38" rx="2" ry="1.2" fill="#e0b820" opacity=".7"/>
+      <!-- Ноздря -->
+      <circle cx="109.5" cy="38.5" r="0.9" fill="#7a5a00" opacity=".6"/>
+      <!-- Глаз — янтарно-жёлтый (характерен для рода Buteo) -->
+      <circle cx="102" cy="39" r="4" fill="#1a0800"/>
+      <circle cx="102" cy="39" r="3" fill="#c8900a"/>
+      <circle cx="102" cy="39" r="1.6" fill="#0a0400"/>
+      <circle cx="101" cy="38" r=".85" fill="rgba(255,255,255,.85)"/>
+      <!-- Надбровный валик (придаёт хищный вид) -->
+      <path d="M98,35 Q102,33 106,35" stroke="#8b5510" stroke-width="1.2" fill="none" stroke-linecap="round"/>
+ 
+      <!-- ══ ХВОСТ — широкий, слегка закруглённый (бутеоновый) ══ -->
+      <path d="M56,52 Q42,56 24,62 Q30,52 28,44 Q35,38 56,48Z" fill="#7a4010"/>
+      <!-- Полосы на хвосте — характерны для курганника -->
+      <path d="M54,50 Q44,54 32,58" stroke="rgba(200,140,60,.35)" stroke-width=".8" fill="none"/>
+      <path d="M52,54 Q40,58 28,62" stroke="rgba(200,140,60,.3)"  stroke-width=".7" fill="none"/>
+      <path d="M50,57 Q38,60 26,64" stroke="rgba(40,20,5,.2)"    stroke-width=".6" fill="none"/>
+ 
+      <!-- ══ ЛАПЫ — мощные, жёлтые ══ -->
+      <path d="M66,59 Q63,67 60,74" stroke="#d4a020" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+      <path d="M75,60 Q76,68 77,74" stroke="#d4a020" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+      <!-- Когти -->
+      <path d="M60,74 Q55,77 53,76 M60,74 Q59,78 57,79 M60,74 Q62,78 61,80"
+            stroke="#5a3808" stroke-width="1.8" stroke-linecap="round" fill="none"/>
+      <path d="M77,74 Q82,77 84,76 M77,74 Q78,78 80,79 M77,74 Q75,78 76,80"
+            stroke="#5a3808" stroke-width="1.8" stroke-linecap="round" fill="none"/>
+ 
+      <!-- ══ СВИТОК В ЛАПАХ ══ -->
+      <rect x="52" y="70" width="36" height="16" rx="5" fill="#f5e090" stroke="#c8902a" stroke-width="1.5"/>
+      <rect x="49" y="69" width="6"  height="18" rx="3" fill="#c8802a"/>
+      <rect x="85" y="69" width="6"  height="18" rx="3" fill="#c8802a"/>
+      <path d="M55,74 Q70,72 84,74" stroke="rgba(255,255,200,.4)" stroke-width=".8" fill="none"/>
+      <text x="56" y="82" font-size="8" fill="#3a1a04" font-family="serif" opacity=".9">𐱅𐰭𐰼𐰃</text>
+    </svg>
+  </div>
+</div>
+ 
+<!-- СВИТОК ОВЕРЛЕЙ -->
+<div id="scroll-overlay">
+  <div id="scroll-container">
+    <div class="scroll-rod-top"></div>
+    <div class="scroll-body">
+      <button class="scroll-close-btn" onclick="closeScroll()">✕</button>
+      <div class="scroll-rune-text" id="scroll-text"></div>
+    </div>
+    <div class="scroll-rod-bot"></div>
+  </div>
+</div>
+ 
+<!-- ОСНОВНОЙ КОНТЕНТ -->
+<div class="wrapper">
+  <header class="header">
+    <span class="hd-rune">𐱅𐰭𐰼𐰃 𐰉𐰃𐱅𐰃𐰏</span>
+    <h1 class="hd-main">Тенгри Битиг</h1>
+    <div class="hd-div"></div>
+    <p class="hd-sub">Голос вечной степи на древних камнях</p>
+  </header>
+ 
+  <div class="translator">
+    <div class="panel" id="in-panel">
+      <div class="panel-lbl">РУССКИЙ ТЕКСТ</div>
+      <textarea id="inp" placeholder="Введите текст на русском языке…" rows="6" spellcheck="false"></textarea>
+    </div>
+    <div class="btn-col">
+      <button class="btn-go" id="btn-go" onclick="startTranslation()">
+        <div class="btn-go-inner">
+          <span class="btn-label1">ПЕРЕВЕСТИ</span>
+          <span class="btn-label2">⟹</span>
+          <span class="btn-label3">𐱅𐰭𐰼𐰃</span>
+        </div>
+      </button>
+      <button class="btn-clr" onclick="clearAll()">✕ очистить</button>
+    </div>
+    <div class="panel" id="out-panel">
+      <div class="panel-lbl">ДРЕВНЕТЮРКСКИЕ РУНЫ</div>
+      <textarea id="out" readonly placeholder="…𐰺𐰆𐱀 𐰃𐰲𐰏𐰾 𐰾𐰆𐰊" rows="6"></textarea>
+    </div>
+  </div>
+ 
+  <div class="kb-section">
+    <div class="kb-label">— коснитесь камня, чтобы ввести букву —</div>
+    <div class="keyboard" id="kb"></div>
+  </div>
+ 
+  <footer>𐰣𐰃𐰾𐰣 𐱅𐰭𐰼𐰃 𐰉𐰃𐱅𐰃𐰏 · Tengri Bitig · Письмена Неба</footer>
+</div>
+ 
+<script>
+/* ═══════════════════════════════════════════════════
+   ДИНАМИЧЕСКОЕ НЕБО — по реальному времени суток
+═══════════════════════════════════════════════════ */
+const SKY_TIMES = [
+  // [час, небо-градиент, облака-цвет, облака-прозрачность, хоризонт, земля, холм1, холм2, sun-top, sun-right, sun-opacity, sun-bg, sun-shadow, moon-opacity, stars-opacity]
+  {
+    h: 0, // полночь
+    sky: 'linear-gradient(to bottom, #010510 0%, #020a1a 20%, #040e22 40%, #07152e 60%, #0a1c38 80%, #0d2040 100%)',
+    cloudColor: 'rgba(30,50,90,.6)', cloudOpacity: .18,
+    haze: 'radial-gradient(ellipse at 50% 90%, rgba(10,30,60,.4) 0%, transparent 70%)',
+    haze2: 'none',
+    horizonBg: 'linear-gradient(to top, rgba(10,20,50,.3) 0%, transparent 100%)',
+    ground: 'linear-gradient(to bottom, #0e2208 0%, #0a1a06 50%, #060e04 100%)',
+    hill1: 'linear-gradient(160deg, #112a06 0%, #0d2004 60%, #091804 100%)',
+    hill2: 'linear-gradient(160deg, #163204 0%, #112808 60%, #0d1e06 100%)',
+    sunTop: '110%', sunRight: '20%', sunOpacity: 0,
+    sunBg: 'radial-gradient(circle, #fffef0, #ffd700, #ff8c00, transparent)',
+    sunShadow: 'none',
+    moonOpacity: 1, starsOpacity: 1,
+    moonTop: '12%', moonLeft: '18%',
+  },
+  {
+    h: 4, // ранний рассвет
+    sky: 'linear-gradient(to bottom, #020812 0%, #060f22 15%, #0d1c3a 30%, #162848 50%, #2a3a60 65%, #3a4a6a 80%, #5a4a30 90%, #6a3818 100%)',
+    cloudColor: 'rgba(80,60,40,.7)', cloudOpacity: .2,
+    haze: 'radial-gradient(ellipse at 60% 90%, rgba(120,70,20,.3) 0%, transparent 60%)',
+    haze2: 'radial-gradient(ellipse at 65% 95%, rgba(80,40,10,.2) 0%, transparent 50%)',
+    horizonBg: 'linear-gradient(to top, rgba(100,50,10,.3) 0%, transparent 100%)',
+    ground: 'linear-gradient(to bottom, #152806 0%, #0e1e04 50%, #081408 100%)',
+    hill1: 'linear-gradient(160deg, #1a3206 0%, #142404 60%, #0e1a04 100%)',
+    hill2: 'linear-gradient(160deg, #1e3c06 0%, #182c06 60%, #12200a 100%)',
+    sunTop: '85%', sunRight: '8%', sunOpacity: .2,
+    sunBg: 'radial-gradient(circle at 40% 38%, #fff8e0 0%, #ffd070 40%, #ff7820 70%, transparent 100%)',
+    sunShadow: '0 0 40px 20px rgba(255,120,20,.4)',
+    moonOpacity: .6, starsOpacity: .5,
+    moonTop: '10%', moonLeft: '14%',
+  },
+  {
+    h: 6, // восход
+    sky: 'linear-gradient(to bottom, #0d1f3a 0%, #1a2e50 12%, #2a4070 25%, #4a6090 40%, #7a90b0 55%, #c0a870 68%, #e09040 80%, #c06020 90%, #803010 100%)',
+    cloudColor: 'rgba(255,180,80,.8)', cloudOpacity: .28,
+    haze: 'radial-gradient(ellipse at 72% 85%, rgba(255,160,50,.4) 0%, rgba(255,100,20,.15) 35%, transparent 65%)',
+    haze2: 'radial-gradient(ellipse at 78% 95%, rgba(200,80,10,.25) 0%, transparent 55%)',
+    horizonBg: 'linear-gradient(to top, rgba(255,130,30,.3) 0%, rgba(255,160,50,.12) 40%, transparent 100%)',
+    ground: 'linear-gradient(to bottom, #286010 0%, #204e0c 30%, #162e08 70%, #0e1e06 100%)',
+    hill1: 'linear-gradient(160deg, #4a9020 0%, #3c7418 35%, #2c5a10 70%, #245010 100%)',
+    hill2: 'linear-gradient(160deg, #60a824 0%, #509020 35%, #407818 70%, #346010 100%)',
+    sunTop: '72%', sunRight: '6%', sunOpacity: .85,
+    sunBg: 'radial-gradient(circle at 40% 38%, #fffef0 0%, #fff8d0 18%, #ffd700 40%, #ffb020 60%, #ff7000 80%, transparent 100%)',
+    sunShadow: '0 0 30px 15px rgba(255,180,50,.6), 0 0 80px 40px rgba(255,120,20,.35)',
+    moonOpacity: 0, starsOpacity: .1,
+    moonTop: '8%', moonLeft: '10%',
+  },
+  {
+    h: 9, // утро
+    sky: 'linear-gradient(to bottom, #0e2a55 0%, #1a4070 10%, #2860a0 25%, #4a88c8 42%, #78b0e0 57%, #b0d4f0 70%, #d8eaf8 80%, #f0f4e8 90%, #e8e0c8 100%)',
+    cloudColor: 'rgba(255,255,255,.9)', cloudOpacity: .3,
+    haze: 'radial-gradient(ellipse at 70% 88%, rgba(255,220,150,.2) 0%, transparent 60%)',
+    haze2: 'none',
+    horizonBg: 'linear-gradient(to top, rgba(255,200,100,.15) 0%, transparent 100%)',
+    ground: 'linear-gradient(to bottom, #3a7818 0%, #2e6212 30%, #22480e 70%, #163008 100%)',
+    hill1: 'linear-gradient(160deg, #5aaa28 0%, #4a9020 35%, #3a7010 70%, #2e5c0e 100%)',
+    hill2: 'linear-gradient(160deg, #70bc30 0%, #60aa24 35%, #50901a 70%, #406e14 100%)',
+    sunTop: '28%', sunRight: '14%', sunOpacity: 1,
+    sunBg: 'radial-gradient(circle at 40% 38%, #fffef0 0%, #fff8d0 18%, #ffd700 40%, #ffb020 60%, #ff8c00 78%, transparent 100%)',
+    sunShadow: '0 0 30px 15px rgba(255,210,80,.55), 0 0 70px 35px rgba(255,160,40,.35), 0 0 140px 70px rgba(255,120,20,.18)',
+    moonOpacity: 0, starsOpacity: 0,
+    moonTop: '6%', moonLeft: '8%',
+  },
+  {
+    h: 12, // полдень
+    sky: 'linear-gradient(to bottom, #0a2248 0%, #154088 10%, #2868c0 22%, #50a0e8 38%, #88c8f8 55%, #c0e4fc 70%, #e8f4fc 85%, #f0f8f0 100%)',
+    cloudColor: 'rgba(255,255,255,.95)', cloudOpacity: .35,
+    haze: 'radial-gradient(ellipse at 50% 90%, rgba(200,230,255,.15) 0%, transparent 70%)',
+    haze2: 'none',
+    horizonBg: 'linear-gradient(to top, rgba(180,220,255,.1) 0%, transparent 100%)',
+    ground: 'linear-gradient(to bottom, #48881e 0%, #3a701a 30%, #2c5412 70%, #1e380c 100%)',
+    hill1: 'linear-gradient(160deg, #68b830 0%, #58a028 35%, #468018 70%, #386814 100%)',
+    hill2: 'linear-gradient(160deg, #7ecc38 0%, #6cba2e 35%, #5aa022 70%, #487c18 100%)',
+    sunTop: '8%', sunRight: '20%', sunOpacity: 1,
+    sunBg: 'radial-gradient(circle at 40% 38%, #ffffff 0%, #fffce0 15%, #ffd700 38%, #ffbb20 58%, #ff9a00 75%, transparent 100%)',
+    sunShadow: '0 0 35px 18px rgba(255,230,100,.6), 0 0 80px 40px rgba(255,180,50,.35), 0 0 160px 80px rgba(255,140,20,.18)',
+    moonOpacity: 0, starsOpacity: 0,
+    moonTop: '6%', moonLeft: '8%',
+  },
+  {
+    h: 15, // послеполудень
+    sky: 'linear-gradient(to bottom, #0e2850 0%, #1a4a90 12%, #3070c0 28%, #58a0e8 45%, #90c8f8 60%, #c8e8fc 75%, #e8f4fc 88%, #f8f0e0 100%)',
+    cloudColor: 'rgba(255,255,220,.9)', cloudOpacity: .3,
+    haze: 'radial-gradient(ellipse at 68% 88%, rgba(255,210,120,.2) 0%, transparent 65%)',
+    haze2: 'none',
+    horizonBg: 'linear-gradient(to top, rgba(255,190,80,.12) 0%, transparent 100%)',
+    ground: 'linear-gradient(to bottom, #408018 0%, #346814 30%, #284e10 70%, #1c3408 100%)',
+    hill1: 'linear-gradient(160deg, #60b030 0%, #509828 35%, #408018 70%, #326614 100%)',
+    hill2: 'linear-gradient(160deg, #74c238 0%, #62ae2e 35%, #509822 70%, #3e7418 100%)',
+    sunTop: '24%', sunRight: '6%', sunOpacity: 1,
+    sunBg: 'radial-gradient(circle at 40% 38%, #fffef0 0%, #fff8d0 18%, #ffd700 40%, #ffb020 60%, #ff8c00 78%, transparent 100%)',
+    sunShadow: '0 0 30px 15px rgba(255,210,80,.5), 0 0 70px 35px rgba(255,160,40,.3), 0 0 140px 70px rgba(255,120,20,.15)',
+    moonOpacity: 0, starsOpacity: 0,
+    moonTop: '6%', moonLeft: '8%',
+  },
+  {
+    h: 18, // закат
+    sky: 'linear-gradient(to bottom, #060f1e 0%, #0d1f35 8%, #102a4a 15%, #1a3a6c 25%, #1e4f8a 35%, #2a6aaa 48%, #4a8ec0 58%, #7ab2d4 67%, #b8d4e8 73%, #e8c890 80%, #f0a855 86%, #d87030 91%, #b04820 95%, #7a2e10 100%)',
+    cloudColor: 'rgba(255,150,60,.85)', cloudOpacity: .32,
+    haze: 'radial-gradient(ellipse at 75% 85%, rgba(255,180,60,.35) 0%, rgba(255,140,40,.15) 30%, transparent 65%)',
+    haze2: 'radial-gradient(ellipse at 80% 95%, rgba(255,100,20,.2) 0%, transparent 55%)',
+    horizonBg: 'linear-gradient(to top, rgba(255,140,30,.25) 0%, rgba(255,160,50,.12) 40%, transparent 100%)',
+    ground: 'linear-gradient(to bottom, #2e6012 0%, #285510 30%, #1e4008 70%, #152c06 100%)',
+    hill1: 'linear-gradient(160deg, #5aaa28 0%, #4a9020 35%, #3a7010 70%, #2e5c0e 100%)',
+    hill2: 'linear-gradient(160deg, #70bc30 0%, #60aa24 35%, #50901a 70%, #406e14 100%)',
+    sunTop: '62%', sunRight: '5%', sunOpacity: .9,
+    sunBg: 'radial-gradient(circle at 40% 38%, #fffef0 0%, #fff0c0 20%, #ffb820 45%, #ff7010 68%, #cc3800 85%, transparent 100%)',
+    sunShadow: '0 0 30px 16px rgba(255,130,20,.65), 0 0 80px 40px rgba(255,80,10,.4), 0 0 160px 80px rgba(200,50,5,.2)',
+    moonOpacity: 0, starsOpacity: 0,
+    moonTop: '10%', moonLeft: '15%',
+  },
+  {
+    h: 20, // сумерки
+    sky: 'linear-gradient(to bottom, #02060f 0%, #050d1e 12%, #0a1530 25%, #0e1e42 40%, #142852 55%, #1c3460 68%, #2a3a5a 78%, #3a3848 88%, #3e3030 100%)',
+    cloudColor: 'rgba(60,50,80,.7)', cloudOpacity: .22,
+    haze: 'radial-gradient(ellipse at 60% 88%, rgba(80,50,30,.3) 0%, transparent 65%)',
+    haze2: 'none',
+    horizonBg: 'linear-gradient(to top, rgba(60,30,10,.3) 0%, transparent 100%)',
+    ground: 'linear-gradient(to bottom, #1a3a08 0%, #122c06 40%, #0c1e04 80%, #081404 100%)',
+    hill1: 'linear-gradient(160deg, #224808 0%, #1c3806 60%, #142a04 100%)',
+    hill2: 'linear-gradient(160deg, #285408 0%, #1e4006 60%, #163206 100%)',
+    sunTop: '95%', sunRight: '4%', sunOpacity: 0,
+    sunBg: 'radial-gradient(circle, #ffd700, #ff8c00, transparent)',
+    sunShadow: 'none',
+    moonOpacity: .4, starsOpacity: .5,
+    moonTop: '15%', moonLeft: '20%',
+  },
+  {
+    h: 22, // ночь
+    sky: 'linear-gradient(to bottom, #010408 0%, #020810 15%, #030c18 30%, #050f22 50%, #08142e 70%, #0a1836 85%, #0d1e3e 100%)',
+    cloudColor: 'rgba(20,40,80,.5)', cloudOpacity: .14,
+    haze: 'radial-gradient(ellipse at 50% 90%, rgba(10,20,50,.35) 0%, transparent 70%)',
+    haze2: 'none',
+    horizonBg: 'linear-gradient(to top, rgba(8,15,40,.3) 0%, transparent 100%)',
+    ground: 'linear-gradient(to bottom, #0e2006 0%, #091806 40%, #060e04 80%, #040a02 100%)',
+    hill1: 'linear-gradient(160deg, #162808 0%, #102006 60%, #0a1604 100%)',
+    hill2: 'linear-gradient(160deg, #1a2e06 0%, #142406 60%, #0e1a04 100%)',
+    sunTop: '110%', sunRight: '20%', sunOpacity: 0,
+    sunBg: 'radial-gradient(circle, #ffd700, #ff8c00, transparent)',
+    sunShadow: 'none',
+    moonOpacity: 1, starsOpacity: 1,
+    moonTop: '12%', moonLeft: '18%',
+  },
+];
+ 
+function getCurrentTimeData() {
+  const now = new Date();
+  const h = now.getHours() + now.getMinutes() / 60;
+ 
+  // Найти два ближайших слота и интерполировать
+  const times = SKY_TIMES.map(t => t.h);
+  let i = 0;
+  for (let j = 0; j < times.length - 1; j++) {
+    if (h >= times[j] && h < times[j + 1]) { i = j; break; }
+    if (h >= 22) { i = SKY_TIMES.length - 1; break; }
+  }
+  return SKY_TIMES[i];
+}
+ 
+function applyTimeOfDay() {
+  const d = getCurrentTimeData();
+  const sky   = document.getElementById('sky');
+  const haze  = document.getElementById('sky-haze');
+  const haze2 = document.getElementById('sky-haze2');
+  const sun   = document.getElementById('sun');
+  const moon  = document.getElementById('moon');
+  const starsCanvas = document.getElementById('stars-canvas');
+  const horizonGlow = document.getElementById('horizon-glow');
+  const groundBase  = document.getElementById('ground-base');
+  const hill1 = document.getElementById('hill1');
+  const hill2 = document.getElementById('hill2');
+ 
+  sky.style.background   = d.sky;
+  haze.style.background  = d.haze;
+  haze2.style.background = d.haze2;
+  horizonGlow.style.background = d.horizonBg;
+  groundBase.style.background  = d.ground;
+  hill1.style.background = d.hill1;
+  hill2.style.background = d.hill2;
+ 
+  sun.style.top     = d.sunTop;
+  sun.style.right   = d.sunRight;
+  sun.style.opacity = d.sunOpacity;
+  sun.style.background  = d.sunBg;
+  sun.style.boxShadow   = d.sunShadow;
+ 
+  moon.style.opacity = d.moonOpacity;
+  moon.style.top     = d.moonTop;
+  moon.style.left    = d.moonLeft;
+ 
+  starsCanvas.style.opacity = d.starsOpacity;
+ 
+  // Облака
+  ['c1','c2','c3','c4'].forEach(id => {
+    const c = document.getElementById(id);
+    c.style.background = `radial-gradient(ellipse, ${d.cloudColor}, transparent)`;
+    c.style.opacity    = d.cloudOpacity;
+  });
+}
+ 
+// Звёзды на canvas
+(function initStars() {
+  const canvas = document.getElementById('stars-canvas');
+  const ctx = canvas.getContext('2d');
+  const STAR_COUNT = 320;
+  let stars = [];
+ 
+  function resize() {
+    canvas.width  = window.innerWidth;
+    canvas.height = window.innerHeight;
+    buildStars();
+  }
+ 
+  function buildStars() {
+    stars = [];
+    for (let i = 0; i < STAR_COUNT; i++) {
+      stars.push({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height * 0.68,
+        r: Math.random() * 1.4 + 0.3,
+        alpha: Math.random() * 0.6 + 0.3,
+        twinkleSpeed: Math.random() * 0.04 + 0.01,
+        twinklePhase: Math.random() * Math.PI * 2,
+        color: Math.random() < 0.15 ? '#cce8ff' : (Math.random() < 0.1 ? '#ffe8cc' : '#ffffff'),
+      });
+    }
+  }
+ 
+  let t = 0;
+  function draw() {
+    t += 0.016;
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    for (const s of stars) {
+      const twinkle = 0.6 + 0.4 * Math.sin(t * s.twinkleSpeed * 60 + s.twinklePhase);
+      ctx.beginPath();
+      ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+      ctx.fillStyle = s.color;
+      ctx.globalAlpha = s.alpha * twinkle;
+      ctx.fill();
+      // Маленький крестик-блик для ярких звёзд
+      if (s.r > 1.2) {
+        ctx.globalAlpha = s.alpha * twinkle * 0.4;
+        ctx.strokeStyle = s.color;
+        ctx.lineWidth = 0.5;
+        ctx.beginPath();
+        ctx.moveTo(s.x - s.r * 2.5, s.y); ctx.lineTo(s.x + s.r * 2.5, s.y);
+        ctx.moveTo(s.x, s.y - s.r * 2.5); ctx.lineTo(s.x, s.y + s.r * 2.5);
+        ctx.stroke();
+      }
+    }
+    ctx.globalAlpha = 1;
+    requestAnimationFrame(draw);
+  }
+ 
+  window.addEventListener('resize', resize);
+  resize();
+  draw();
+})();
+ 
+// Применить сразу и обновлять каждую минуту
+applyTimeOfDay();
+setInterval(applyTimeOfDay, 60000);
+ 
+ 
+/* ═══════════════════════════════════════
+   ГУСТАЯ ТРАВА — CANVAS
+═══════════════════════════════════════ */
+(function initGrass() {
+  const canvas = document.getElementById('grass-canvas');
+  const ctx = canvas.getContext('2d');
+  let W, H, blades = [], clumps = [];
+ 
+  function resize() { W = canvas.width = canvas.offsetWidth; H = canvas.height = canvas.offsetHeight; buildGrass(); }
+  function rnd(a, b) { return a + Math.random() * (b - a); }
+  function rndInt(a, b) { return Math.floor(rnd(a, b + 1)); }
+ 
+  function buildGrass() {
+    blades = []; clumps = [];
+    const clumpCount = Math.floor(W / 28);
+    for (let i = 0; i < clumpCount; i++) {
+      clumps.push({ x: rnd(0,W), y: H - rnd(0,H*.15), r: rnd(12,40), hue: rnd(90,115), sat: rnd(45,70), lit: rnd(18,35) });
+    }
+    const count = Math.floor(W * 2.8);
+    for (let i = 0; i < count; i++) {
+      const layer = Math.random();
+      let baseH, y;
+      if      (layer < .25) { baseH = rnd(8,18);  y = H - rnd(H*.35,H*.45); }
+      else if (layer < .55) { baseH = rnd(18,38); y = H - rnd(H*.15,H*.38); }
+      else if (layer < .8)  { baseH = rnd(38,68); y = H - rnd(H*.02,H*.18); }
+      else                  { baseH = rnd(60,95); y = H - rnd(0,H*.08); }
+      const nearClump = clumps[rndInt(0,clumps.length-1)];
+      const inClump   = Math.random() < .55;
+      const x = inClump ? nearClump.x + rnd(-nearClump.r*.7, nearClump.r*.7) : rnd(0,W);
+      blades.push({ x, y, h:baseH, w:rnd(1,3.2), speed:rnd(.3,1.8), phase:rnd(0,Math.PI*2), amp:rnd(3,14), curve:rnd(.25,.75), layer, hue:rnd(85,125), sat:rnd(40,85), litBase:rnd(20,55), litTip:rnd(40,75) });
+    }
+    blades.sort((a,b) => a.y - b.y);
+  }
+ 
+  let t = 0;
+  function draw(ts) {
+    t = ts * .001;
+    ctx.clearRect(0,0,W,H);
+    for (const c of clumps) {
+      const grd = ctx.createRadialGradient(c.x,c.y,0,c.x,c.y,c.r);
+      grd.addColorStop(0,   `hsla(${c.hue},${c.sat}%,${c.lit}%,0.55)`);
+      grd.addColorStop(.6,  `hsla(${c.hue},${c.sat}%,${c.lit-8}%,0.25)`);
+      grd.addColorStop(1,   `hsla(${c.hue},${c.sat}%,${c.lit}%,0)`);
+      ctx.beginPath(); ctx.ellipse(c.x,c.y,c.r,c.r*.35,0,0,Math.PI*2);
+      ctx.fillStyle = grd; ctx.fill();
+    }
+    for (const b of blades) {
+      const windNoise = Math.sin(t*.7 + b.x*.008) * .4;
+      const sway = (Math.sin(t*b.speed+b.phase) + windNoise) * b.amp;
+      const tip_x = b.x+sway, tip_y = b.y-b.h;
+      const ctrl_x = b.x+sway*b.curve, ctrl_y = b.y-b.h*.52;
+      const grd = ctx.createLinearGradient(b.x,b.y,tip_x,tip_y);
+      const alpha = .45 + (b.y/H)*.5;
+      grd.addColorStop(0, `hsla(${b.hue},${b.sat}%,${b.litBase}%,${alpha})`);
+      grd.addColorStop(.5,`hsla(${b.hue+5},${b.sat+8}%,${b.litBase+10}%,${alpha*.9})`);
+      grd.addColorStop(1, `hsla(${b.hue+10},${b.sat}%,${b.litTip}%,${alpha*.6})`);
+      ctx.beginPath(); ctx.moveTo(b.x,b.y); ctx.quadraticCurveTo(ctrl_x,ctrl_y,tip_x,tip_y);
+      ctx.strokeStyle = grd; ctx.lineWidth = b.w*(0.4+(b.y/H)*.6); ctx.lineCap='round'; ctx.stroke();
+      if (b.w > 2.2) {
+        ctx.beginPath(); ctx.moveTo(b.x+b.w*.4,b.y); ctx.quadraticCurveTo(ctrl_x+b.w*.3,ctrl_y,tip_x+b.w*.15,tip_y);
+        ctx.strokeStyle = `hsla(${b.hue+15},${b.sat-10}%,${b.litTip+10}%,${alpha*.3})`; ctx.lineWidth = b.w*.35; ctx.stroke();
+      }
+    }
+    requestAnimationFrame(draw);
+  }
+  window.addEventListener('resize', resize);
+  resize(); requestAnimationFrame(draw);
+})();
+ 
+ 
+/* ═══════════════════════════════════════
+   БАЗА РУН
+═══════════════════════════════════════ */
+const DIGRAPHS = {
+  'ТС':'\u{10C07}','ЖД':'\u{10C08}','ШЧ':'\u{10C09}',
+  'АЛ':'\u{10C00}','ЭЛ':'\u{10C00}','ОЛ':'\u{10C01}','УЛ':'\u{10C01}',
+  'АН':'\u{10C02}','ЭН':'\u{10C02}','ОН':'\u{10C03}','УН':'\u{10C03}',
+};
+const SINGLE = {
+  'А':'\u{10C00}','Я':'\u{10C00}','Э':'\u{10C00}','Е':'\u{10C00}','Ё':'\u{10C00}',
+  'О':'\u{10C03}','У':'\u{10C03}','Ю':'\u{10C03}',
+  'И':'\u{10C04}','Й':'\u{10C04}','Ы':'\u{10C05}',
+  'Б':'\u{10C06}','В':'\u{10C2A}','Г':'\u{10C0C}','Д':'\u{10C0D}',
+  'Ж':'\u{10C08}','З':'\u{10C38}','К':'\u{10C10}','Л':'\u{10C14}',
+  'М':'\u{10C16}','Н':'\u{10C18}','П':'\u{10C1B}','Р':'\u{10C1E}',
+  'С':'\u{10C20}','Т':'\u{10C24}','Ф':'\u{10C2A}','Х':'\u{10C28}',
+  'Ц':'\u{10C07}','Ч':'\u{10C09}','Ш':'\u{10C2C}','Щ':'\u{10C2C}',
+  'Ъ':'','Ь':'',' ':' ','\n':'\n',
+};
+ 
+function translateToRunes(text) {
+  const up = text.toUpperCase();
+  let res = '', i = 0;
+  while (i < up.length) {
+    const pair = up[i] + (up[i+1] || '');
+    if (up[i+1] && DIGRAPHS[pair] !== undefined) { res += DIGRAPHS[pair]; i += 2; }
+    else if (SINGLE[up[i]] !== undefined)          { res += SINGLE[up[i]];  i++; }
+    else                                            { res += up[i];          i++; }
+  }
+  return res;
+}
+ 
+ 
+/* ═══════════════════════════════════════
+   КЛАВИАТУРА
+═══════════════════════════════════════ */
+const KB_ROWS = [
+  ['Й','Ц','У','К','Е','Н','Г','Ш','Щ','З','Х'],
+  ['Ф','Ы','В','А','П','Р','О','Л','Д','Ж','Э'],
+  ['Я','Ч','С','М','И','Т','Ь','Б','Ю'],
+  [' '],
+];
+ 
+function buildKb() {
+  const kb = document.getElementById('kb');
+  KB_ROWS.forEach(row => {
+    const rowEl = document.createElement('div');
+    rowEl.className = 'key-row';
+    row.forEach(ch => {
+      const btn = document.createElement('button');
+      btn.className = 'key';
+      if (ch === ' ') {
+        btn.classList.add('wider');
+        btn.innerHTML = `<span class="k-ru" style="font-size:10px;letter-spacing:2px">ПРОБЕЛ</span>`;
+      } else {
+        const r = SINGLE[ch] || '';
+        btn.innerHTML = `<span class="k-ru">${ch}</span><span class="k-rune">${r}</span>`;
+        if (['Й','Ш','Щ','Ю','Я'].includes(ch)) btn.classList.add('wide');
+      }
+      btn.addEventListener('click', () => typeChar(ch));
+      rowEl.appendChild(btn);
+    });
+    kb.appendChild(rowEl);
+  });
+}
+ 
+function typeChar(ch) {
+  const f = document.getElementById('inp');
+  const s = f.selectionStart, e = f.selectionEnd;
+  f.value = f.value.slice(0,s) + ch + f.value.slice(e);
+  f.selectionStart = f.selectionEnd = s + ch.length;
+  f.focus();
+}
+ 
+function clearAll() {
+  document.getElementById('inp').value = '';
+  document.getElementById('out').value = '';
+}
+function closeScroll() {
+  document.getElementById('scroll-overlay').classList.remove('visible');
+}
+ 
+ 
+/* ═══════════════════════════════════════
+   ПТИЦА + СВИТОК
+═══════════════════════════════════════ */
+let busy = false;
+ 
+function startTranslation() {
+  if (busy) return;
+  const inp = document.getElementById('inp').value;
+  if (!inp.trim()) { shakeBtn(); return; }
+  busy = true;
+  document.getElementById('out').value = '';
+  flyEagle(translateToRunes(inp));
+}
+ 
+function shakeBtn() {
+  const btn = document.getElementById('btn-go');
+  let n = 0;
+  const iv = setInterval(() => {
+    btn.style.transform = `translateX(${n%2===0?6:-6}px)`;
+    if (++n > 7) { clearInterval(iv); btn.style.transform=''; }
+  }, 70);
+}
+ 
+function flyEagle(result) {
+  const eagle = document.getElementById('eagle');
+  eagle.style.display = 'block';
+  eagle.style.opacity = '1';
+  const startY = window.innerHeight * 0.12;
+  eagle.style.left = '-170px';
+  eagle.style.top  = startY + 'px';
+  eagle.style.transform = '';
+  void eagle.offsetHeight;
+ 
+  const outPnl = document.getElementById('out-panel');
+  const T = 1900;
+  const start = performance.now();
+  let scrollDropped = false;
+ 
+  function lerp(a,b,t){ return a+(b-a)*t; }
+  function easeInOut(t){ return t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2; }
+ 
+  function wp(t) {
+    const pr = outPnl.getBoundingClientRect();
+    const tx = pr.left + pr.width*.5, ty = pr.top + 30;
+    const pts = [
+      {t:0,    x:-170,    y:startY,     rot:0,   fx:1},
+      {t:0.12, x:160,     y:startY-10,  rot:-8,  fx:1},
+      {t:0.24, x:310,     y:startY-85,  rot:-55, fx:1},
+      {t:0.36, x:390,     y:startY-145, rot:-155,fx:-1},
+      {t:0.47, x:470,     y:startY-80,  rot:75,  fx:1},
+      {t:0.57, x:510,     y:startY-5,   rot:8,   fx:1},
+      {t:0.68, x:tx-50,   y:ty-45,      rot:18,  fx:1},
+      {t:0.82, x:tx+15,   y:ty+8,       rot:8,   fx:1},
+      {t:1.00, x:tx+160,  y:ty+55,      rot:-6,  fx:1},
+    ];
+    let i=0;
+    for(;i<pts.length-2;i++) if(t>=pts[i].t && t<=pts[i+1].t) break;
+    const a=pts[i], b=pts[i+1];
+    const segT = (t-a.t)/((b.t-a.t)||.001);
+    const st = easeInOut(segT);
+    return {
+      x:   lerp(a.x,b.x,st),
+      y:   lerp(a.y,b.y,st),
+      rot: lerp(a.rot,b.rot,st),
+      fx:  (t>.38&&t<.54)?-1:1,
+      op:  t>.90 ? 1-(t-.90)/.10 : 1,
+    };
+  }
+ 
+  eagle.style.animation = 'wingFlap 0.30s ease-in-out infinite';
+ 
+  function frame(now) {
+    const t = Math.min((now-start)/T, 1);
+    const p = wp(t);
+    eagle.style.left      = p.x + 'px';
+    eagle.style.top       = p.y + 'px';
+    eagle.style.transform = `rotate(${p.rot}deg) scaleX(${p.fx})`;
+    eagle.style.opacity   = String(p.op);
+ 
+    if (t >= .76 && !scrollDropped) {
+      scrollDropped = true;
+      dropScroll(result);
+      glowPanel();
+      revealRunes(result);
+    }
+    if (t < 1) requestAnimationFrame(frame);
+    else { eagle.style.display='none'; eagle.style.animation=''; busy=false; }
+  }
+  requestAnimationFrame(frame);
+}
+ 
+function glowPanel() {
+  const p = document.getElementById('out-panel');
+  p.classList.add('glow');
+  setTimeout(()=>p.classList.remove('glow'), 1400);
+}
+ 
+function dropScroll(text) {
+  const overlay   = document.getElementById('scroll-overlay');
+  const container = document.getElementById('scroll-container');
+  const textEl    = document.getElementById('scroll-text');
+  textEl.textContent = '';
+  overlay.classList.add('visible');
+  container.classList.remove('animating');
+  void container.offsetHeight;
+  container.classList.add('animating');
+  const chars = [...text];
+  const delay = Math.min(75, 1400/Math.max(chars.length,1));
+  let i=0;
+  function add(){ if(i<chars.length){ textEl.textContent+=chars[i++]; setTimeout(add,delay); } }
+  setTimeout(add, 250);
+}
+ 
+function revealRunes(text) {
+  const out = document.getElementById('out');
+  out.value = '';
+  const chars = [...text];
+  const delay = Math.min(75, 1400/Math.max(chars.length,1));
+  let i=0;
+  function add(){ if(i<chars.length){ out.value+=chars[i++]; setTimeout(add,delay); } }
+  setTimeout(add, 250);
+}
+ 
+ 
+/* INIT */
+buildKb();
+document.getElementById('inp').addEventListener('keydown', e => {
+  if (e.key==='Enter' && e.ctrlKey){ e.preventDefault(); startTranslation(); }
+});
+</script>
+</body>
+</html>
+ 
